@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#ddebea"/>
+  <path d="M0 372h512v140H0z" fill="#ffc53d"/>
+  <!-- A rocket made of tiles: a triangle, a window square, a square, and two fins. -->
+  <g stroke-linejoin="round" stroke-width="18">
+    <path d="M196 303L128 398h68z" fill="#f4511e" stroke="#c93c10"/>
+    <path d="M316 303l68 95h-68z" fill="#f4511e" stroke="#c93c10"/>
+    <path d="M196 278h120v120H196z" fill="#b9c3c9" stroke="#47c6ae"/>
+    <path d="M196 158h120v120H196z" fill="#b9c3c9" stroke="#47c6ae"/>
+    <path d="M256 64l60 94H196z" fill="#f4511e" stroke="#c93c10"/>
+  </g>
+  <rect x="222" y="186" width="68" height="64" rx="16" fill="#20303a"/>
+  <g fill="#2f9f8b">
+    <path d="M187 149h34l-34 34zM325 149h-34l34 34zM187 287h34l-34-34zM325 287h-34l34-34zM187 269h34l-34 34zM325 269h-34l34 34zM187 407h34l-34-34zM325 407h-34l34-34z"/>
+  </g>
+</svg>
