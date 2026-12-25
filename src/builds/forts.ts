@@ -7,7 +7,7 @@ export const forts: Build[] = [
     blurb: 'Two pointy towers, one big gate. Who goes there?',
     tip: 'Hang a blanket behind the gate and make paper flags for the towers.',
     panels: ordered([
-      ...box({ w: 3, d: 1, front: ['w|w', 'sDs'], back: ['s.s', 'R-s'], left: ['s', 's'], right: ['s', 's'] }),
+      ...box({ w: 3, d: 1, front: ['w|w', 'sDs'], back: ['sss', 'R-s'], left: ['s', 's'], right: ['s', 's'] }),
       ...pyramid(cell(0, 2, 0), [1]), ...pyramid(cell(2, 2, 0), [3]),
       tile('trapezoid', [1, 0, 1], [2, 0, 1], [2.5, 0, 1 + Math.sqrt(3) / 2], [0.5, 0, 1 + Math.sqrt(3) / 2]), // the drawbridge
     ]),

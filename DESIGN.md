@@ -80,3 +80,11 @@ WebGL missing: a plain message. Tablet at 840 px and wider: the 3D stage fills t
   Add-on packs have no name in the app, because their contents are not verified. The stage still holds the 24 tiles of one Big Set.
 - 2026-12-25: nine categories. The chip rows scroll, always cut one chip as a hint, and leave out a category without builds.
 - 2026-12-25: a second force check (floor pushes up only, friction 0.4) removed Moon Lander, Courtyard Castle and Giant Robot, and added `src/builds/holds.ts`. 113 builds.
+
+## Real-tile feedback (the only ground truth we have)
+
+- 2026-12-25, Twin Tower Castle, first version (20 tiles, back wall open in the upper middle), built by the family with real tiles. The tower
+  over the long rectangle was decently stable. The tower that stands on single squares got wobbly once its triangles were on, and looked as if
+  a push from the front could send it over backward. A square in the open spot at the back made it better, "stable-ish", still a little wobbly.
+- Maker's tips (getsuperspace.com/pages/tips-guides, through search results): start with a floor for the best stability, build the walls
+  around it, and line up the clips. A third party sells printed clips for corners and roofs, a sign that these seams are the weak point.
