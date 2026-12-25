@@ -31,16 +31,6 @@ export const space2: Build[] = [
     ]),
   },
   {
-    id: 'moon-lander', name: 'Moon Lander', category: 'space', level: 2, view: 25,
-    blurb: 'Four strong legs for a soft landing on the moon.',
-    tip: 'Lay a white sheet under it for the moon, and add paper craters.',
-    panels: ordered([
-      ...cupola4(0, 0, 0, { skip: [1, 3, 5, 7] }),
-      ...box({ x: -0.5, y: PYR4, z: -0.5, w: 1, d: 1, front: ['w'], back: ['s'], left: ['s'], right: ['w'] }),
-      ...pyramid(cell(-0.5, PYR4 + 1, -0.5)),
-    ]),
-  },
-  {
     id: 'space-robot', name: 'Space Robot', category: 'space', level: 3, view: 22,
     blurb: 'Beep boop! Crawl between its legs and drive the robot.',
     tip: 'Tape on paper buttons, and look out through its windows.',

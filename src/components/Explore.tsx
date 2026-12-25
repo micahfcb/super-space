@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react'
-import { CATEGORIES, type Build } from '../geom/types.ts'
+import type { Build } from '../geom/types.ts'
 import type { Stage, ThemeId } from '../stage/types.ts'
-import { prefersReducedMotion } from '../shell.js'
-import { CATEGORY_NAMES, LEVEL_NAMES, facts, heightWords } from './facts.ts'
-import { CategoryIcon, Icon } from './Icon.tsx'
+import { Chips } from './Chips.tsx'
+import { LEVEL_NAMES, facts, heightWords } from './facts.ts'
+import { Icon } from './Icon.tsx'
+import { useCentred } from './strip.ts'
 import { Thumb } from './Thumb.tsx'
 
 /** One to three small triangles, with the level in words. */
@@ -30,21 +30,9 @@ interface Props {
 }
 
 export function Explore({ builds, build, stage, theme, built, started, onPick, onStart }: Props) {
-  const film = useRef<HTMLDivElement>(null)
-  const seen = useRef(false)
   const at = builds.indexOf(build)
+  const film = useCentred<HTMLDivElement>(at)
   const turn = (by: number) => onPick(builds[(at + by + builds.length) % builds.length])
-
-  // Keep the current picture in view. scrollIntoView would also scroll the page, so move only the strip.
-  useEffect(() => {
-    const strip = film.current!, item = strip.children[at] as HTMLElement
-    strip.scrollTo({
-      left: item.offsetLeft - (strip.clientWidth - item.offsetWidth) / 2,
-      top: item.offsetTop - (strip.clientHeight - item.offsetHeight) / 2,
-      behavior: seen.current && !prefersReducedMotion() ? 'smooth' : 'instant',
-    })
-    seen.current = true
-  }, [at])
 
   return (
     <div className="explore swap">
@@ -59,17 +47,7 @@ export function Explore({ builds, build, stage, theme, built, started, onPick, o
         <span>{heightWords(facts(build).size.h)}</span>
       </p>
       <p className="blurb">{build.blurb}</p>
-      <nav className="chips" aria-label="Kinds of builds">
-        {CATEGORIES.map((c) => {
-          const first = builds.find((b) => b.category === c)
-          return first && (
-            <button key={c} className="chip" type="button" aria-pressed={build.category === c}
-              onClick={() => build.category === c || onPick(first)}>
-              <CategoryIcon category={c} />{CATEGORY_NAMES[c]}
-            </button>
-          )
-        })}
-      </nav>
+      <Chips builds={builds} active={build.category} onPick={(c) => onPick(builds.find((b) => b.category === c)!)} />
       <div className="film" ref={film} data-scroll="">
         {builds.map((b) => (
           <button key={b.id} className="frame" type="button" aria-label={b.name} aria-current={b === build} onClick={() => onPick(b)}>

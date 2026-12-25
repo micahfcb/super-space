@@ -18,7 +18,7 @@ export function daylight(renderer: WebGLRenderer) {
     m.position.set(x, y, z); s.add(m);
   };
   box(20, 9, 20, 0, 3.4, 0, '#efe6da', .62, BackSide);
-  box(19.8, .1, 19.8, 0, -1, 0, '#b98a5c', .5);
+  box(19.8, .1, 19.8, 0, -1, 0, '#dcbd97', 1.05);
   box(19.8, .1, 19.8, 0, 7.7, 0, '#ffffff', 1.25);
   box(.1, 5, 6, -9.8, 3.4, 4, '#f3f8ff', 9);
   box(.1, 5, 4, -9.8, 3.4, -4.5, '#f3f8ff', 6);

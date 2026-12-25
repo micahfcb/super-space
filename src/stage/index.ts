@@ -18,7 +18,7 @@ interface Tile {
   move: Move | null; t: number; rest: Pose;            // rest: where it belongs right now
   ao: Float32Array; aoTo: Float32Array; glow: number; glowTo: number;
 }
-interface Layout { build: Build; poses: Pose[]; shift: Vector3; min: Vector3; max: Vector3; az: number; owner: (Tile | null)[]; stack: Map<Tile, Pose>; joints: Analysis['joints'] | null }
+interface Layout { build: Build; poses: Pose[]; shift: Vector3; min: Vector3; max: Vector3; az: number; owner: (Tile | null)[]; away: boolean; stack: Map<Tile, Pose>; joints: Analysis['joints'] | null }
 
 const FLIGHT = 1.34;      // seconds until the click
 const SETTLE = .26;       // the tiny bounce after it
@@ -30,10 +30,12 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions): S
   try { gl = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
   catch { throw new Error('This device cannot show 3D: WebGL is not available.'); }
   let theme: ThemeId = options.theme, reduced = options.reducedMotion;
+  gl.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   gl.toneMapping = ACESFilmicToneMapping; gl.toneMappingExposure = 1.1;
   gl.shadowMap.enabled = true; gl.shadowMap.type = PCFShadowMap; gl.shadowMap.autoUpdate = false;
-  let ratio = Math.min(2, window.devicePixelRatio || 1);
-  gl.setPixelRatio(ratio);
+  const sharp = Math.min(2, window.devicePixelRatio || 1); // still pictures are always this sharp
+  let quick = sharp, ratio = sharp;                          // moving pictures may be softer on slow devices
+  const useRatio = (r: number) => { if (r !== ratio) { ratio = r; gl.setPixelRatio(r); dirty = true; } };
 
   const scene = new Scene();
   scene.background = null; gl.setClearColor('#f2cfae', 1);
@@ -67,7 +69,7 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions): S
   // ---------- layout ----------
 
   /** Neat piles beside the build: squares, triangles and long tiles. The next tile to use is always on top. */
-  function pile(l: Layout, order: Tile[]) {
+  function pile(l: Layout, order: Tile[], away = 0) {
     const { min, max, az } = l, f = rig.free, tall = f.w / f.h < 1.05;
     // The world axis that faces the camera most, so the piles line up with the room.
     const q = Math.round(az / (Math.PI / 2)) * Math.PI / 2, lean = Math.atan2(Math.sin(az - q), Math.cos(az - q));
@@ -79,10 +81,15 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions): S
     for (const t of order) groups[t.shape === 'triangle' ? 1 : HALF_X[t.shape] === 1 ? 2 : 0].push(t);
     const spots: [number, number][] = [];
     if (tall && wide < 3.4) { // two short rows in front
-      const c = s * .12;
-      spots.push([c - .56, front + 1.98], [c + .56, front + 1.98], [c, front + .92]);
-    } else if (tall) spots.push([-1.66, front + 1.05], [1.66, front + 1.05], [0, front + 1.05]);
+      const c = (front + 1.45) * Math.tan(MathUtils.clamp(lean, -.8, .8)) * .85; // straight below the build on screen
+      const w = front + (groups[2].length ? 1.98 : .98), k = groups[0].length && groups[1].length ? .56 : 0;
+      spots.push([c - k, w], [c + k, w], [c, front + .92]);
+    } else if (tall) { const c = (front + 1.05) * Math.tan(MathUtils.clamp(lean, -.8, .8)) * .6; spots.push([c - 1.66, front + 1.05], [c + 1.66, front + 1.05], [c, front + 1.05]); }
     else { const u = s * (half + 1.42); spots.push([u - .56, front - .02], [u + .56, front - .02], [u, front - 1.12]); }
+    if (away) { // out of the picture: off to the side of the camera
+      const u = s * away * Math.cos(lean), w = -s * away * Math.sin(lean);
+      spots.splice(0, 3, [u - .56, w + .5], [u + .56, w + .5], [u, w - .6]);
+    }
     const turnQ = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.atan2(fx, fz)).multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2));
     const rand = rng(17);
     l.stack.clear();
@@ -109,14 +116,23 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions): S
       pairs.sort((a, b) => a[0] - b[0]);
       for (const [, t, i] of pairs) if (!owner[i] && !used.has(t)) { owner[i] = t; used.add(t); }
     }
-    const l: Layout = { build, poses: raw, shift, min, max, az: MathUtils.degToRad(build.view ?? 30), owner, stack: new Map(), joints: null };
+    const l: Layout = { build, poses: raw, shift, min, max, az: MathUtils.degToRad(build.view ?? 30), owner, away: false, stack: new Map(), joints: null };
     const spare = tiles.filter((t) => !used.has(t)).sort((a, b) => a.pos.y - b.pos.y);
     const queue = owner.filter((t) => t !== null).reverse();
     pile(l, [...spare, ...queue]);
     // Explore: only the spare tiles are on the floor, so they pile up from the floor.
     return l;
   }
-  const spareOnly = (l: Layout) => { const used = new Set(l.owner); pile(l, tiles.filter((t) => !used.has(t)).sort((a, b) => a.pos.y - b.pos.y)); };
+  /** Explore: the spare tiles lie beside the build if there is room for all of them, otherwise just outside the picture. */
+  function spareOnly(l: Layout) {
+    const used = new Set(l.owner), spare = tiles.filter((t) => !used.has(t)).sort((a, b) => a.pos.y - b.pos.y);
+    pile(l, spare); l.away = false;
+    const e = tilt(l), tight = rig.fit(cloud(l, false), l.az, e, .88), all = rig.fit(cloud(l, true), l.az, e, .93);
+    if (!l.stack.size || all.dist <= tight.dist * 1.2) return;
+    l.away = true;
+    const reach = Math.hypot(l.max.x, l.max.z) + 1.5, edge = Math.tan(MathUtils.degToRad(camera.fov) / 2) / rig.h * (rig.w + Math.abs(rig.free.x * 2 - rig.w));
+    pile(l, spare, Math.max(reach, edge * (tight.dist + 1.2) + 1.9));
+  }
 
   /** Sets where every tile belongs, and the daylight each one will get there. */
   function settle(l: Layout, count: number) {
@@ -159,7 +175,7 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions): S
     const shot = rig.goal, back = direction(shot.az, shot.el), cam = shot.target.clone().addScaledVector(back, shot.dist);
     const p0 = t.pos.clone(), q0 = t.quat.clone(), home = l.stack.get(t)!, p1 = l.poses[i].pos.clone();
     const show = shot.target.clone().addScaledVector(back, shot.dist * .3).lerp(p1, .22).lerp(home.pos.clone().setY(shot.target.y), .12);
-    show.y = Math.max(.62, show.y);
+    show.y = Math.max(.62, show.y - shot.dist * .05);
     const look = new Quaternion().setFromRotationMatrix(new PerspectiveCamera().matrix.lookAt(cam, show, new Vector3(0, 1, 0)));
     const qs = nearestTurn(t.shape, look.multiply(new Quaternion().setFromAxisAngle(new Vector3(1, .6, 0).normalize(), -.2)), home.quat);
     const q1 = nearestTurn(t.shape, l.poses[i].quat, qs);
@@ -195,15 +211,20 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions): S
 
   const cloud = (l: Layout, withPiles: boolean) => {
     const pts = l.build.panels.flatMap((p) => p.v.map((c) => new Vector3(...c).add(l.shift)));
-    if (withPiles) for (const [t, p] of l.stack) for (const x of [-1, 1]) for (const y of [-.5, .5]) pts.push(new Vector3(x * HALF_X[t.shape], y, 0).applyQuaternion(p.quat).add(p.pos));
+    if (!withPiles) return pts;
+    // In a tall picture each pile corner also counts mirrored, so the build stays in the middle.
+    const mirror = aspect() === 'tall' || mode === 'show';
+    const right = new Vector3(Math.cos(l.az), 0, -Math.sin(l.az));
+    for (const [t, p] of l.stack) for (const x of [-1, 1]) for (const y of [-.5, .5]) {
+      const c = new Vector3(x * HALF_X[t.shape], y, 0).applyQuaternion(p.quat).add(p.pos);
+      pts.push(c); if (mirror) pts.push(c.clone().addScaledVector(right, -2 * c.dot(right)));
+    }
     return pts;
   };
-  function frame(l: Layout, az = l.az, el?: number): Shot {
-    const guide = mode === 'guide', e = el ?? elevation(l.min, l.max, MathUtils.degToRad(guide ? 21 : 16));
-    const own = cloud(l, false), tight = rig.fit(own, az, e, .88), all = rig.fit(cloud(l, true), az, e, .95);
-    // Explore: the build is the hero, so the piles may be cropped. Guide: the piles matter, so they stay in view.
-    const cap = tight.dist * (guide ? 1.7 : 1.08), k = all.dist > cap ? (cap - tight.dist) / (all.dist - tight.dist) : 1;
-    const shot = k >= 1 ? all : { ...all, target: tight.target.clone().lerp(all.target, k), dist: cap };
+  const tilt = (l: Layout) => elevation(l.min, l.max, MathUtils.degToRad(mode === 'guide' ? 21 : 16));
+  function frame(l: Layout, az = l.az, el = tilt(l)): Shot {
+    const near = mode === 'guide' || (!l.away && l.stack.size > 0);
+    const shot = rig.fit(cloud(l, near), az, el, near ? .93 : .88);
     controls.minDistance = Math.max(1, shot.dist * .35); controls.maxDistance = Math.min(17, shot.dist * 1.5);
     return shot;
   }
@@ -230,10 +251,10 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions): S
     const p = plate(l.build.panels[i].shape, l.poses[i]);
     const others = l.poses.slice(0, i).map((q, k) => plate(l.build.panels[k].shape, q)), base = rig.goal;
     let best = base, top = seen(p, others, base);
-    if (top < .6) {
+    if (top < .78) {
       for (const el of [base.el, .36, .6, .85]) for (let k = 1; k <= 9; k++) for (const s of [-1, 1]) {
         const turn = s * k * Math.PI / 9, shot = { ...base, az: base.az + turn, el };
-        const score = Math.min(.72, seen(p, others, shot)) - Math.abs(turn) * .07 - Math.abs(el - base.el) * .1;
+        const score = Math.min(.92, seen(p, others, shot)) - Math.abs(turn) * .07 - Math.abs(el - base.el) * .1;
         if (score > top + .04) { top = score; best = shot; }
       }
     }
@@ -249,6 +270,14 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions): S
   function wake() { dirty = true; if (!raf && !dead && !lost && started) { raf = requestAnimationFrame(tick); } }
   let slow = 0, counted = 0;
 
+  function draw() {
+    if (tilesDirty) {
+      for (const t of tiles) { set.place(t.shape, t.n, t.pos, t.quat, t.scale); set.light(t.shape, t.n, t.ao, t.glow); }
+      set.commit(); gl.shadowMap.needsUpdate = true; contact.render(gl, scene, set); tilesDirty = false;
+    }
+    gl.render(scene, camera);
+  }
+
   function tick(now: number) {
     raf = 0;
     if (dead || lost) return;
@@ -263,8 +292,9 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions): S
         const landed = t.move(t.t);
         if (landed) rest(t); else t.vel.set(t.pos.x - x, t.pos.y - y, t.pos.z - z).divideScalar(Math.max(.001, dt));
       }
-      // Older tablets: trade a little sharpness for a smooth flight.
-      if (last && gapMs < 200) { counted++; slow += gapMs; if (counted >= 24) { if (slow / counted > 27 && ratio > 1.2) { ratio = Math.max(1.2, ratio * .8); gl.setPixelRatio(ratio); } counted = slow = 0; } }
+      // Older tablets: trade a little sharpness for a smooth flight. (Longer gaps are the browser pausing us, not a slow GPU.)
+      if (last && gapMs < 70) { counted++; slow += gapMs; if (counted >= 24) { if (slow / counted > 27) quick = Math.max(1.2, quick * .8); counted = slow = 0; } }
+      useRatio(quick);
     } else counted = slow = 0;
     if (aoLive) {
       const k = 1 - Math.exp(-dt * (moving ? 5 : 9)); let gap = 0;
@@ -285,12 +315,9 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions): S
     }
     if (controls.update(dt)) live = true;
 
+    if (!live) useRatio(sharp);
     if (dirty || live) {
-      if (tilesDirty) {
-        for (const t of tiles) { set.place(t.shape, t.n, t.pos, t.quat, t.scale); set.light(t.shape, t.n, t.ao, t.glow); }
-        set.commit(); gl.shadowMap.needsUpdate = true; contact.render(gl, scene, set); tilesDirty = false;
-      }
-      gl.render(scene, camera);
+      draw();
       dirty = false;
     }
     if (pending && !tiles.some((t) => t.move)) { const p = pending; pending = null; p(); }
@@ -308,7 +335,7 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions): S
     newestTo = 0; aoLive = true;
     if (i === null || !layout) return;
     const t = layout.owner[i]; if (!t) return;
-    t.glowTo = .12; newestTo = .95;
+    t.glowTo = .05; newestTo = .95;
     newest.at(t.shape, layout.poses[i]);
   }
   function jointsOf(l: Layout, i: number) {
@@ -321,7 +348,7 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions): S
     key.target.position.copy(c); key.position.copy(c).addScaledVector(SUN, 10); key.target.updateMatrixWorld();
   }
   function arrange(instant: boolean, seconds: number) {
-    if (instant) for (const t of tiles) rest(t); else rearrange(seconds);
+    if (instant) for (const t of tiles) { rest(t); t.ao.set(t.aoTo); } else rearrange(seconds);
     tilesDirty = true;
   }
 
@@ -334,13 +361,15 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions): S
     if (!started) { started = true; if (layout) { rig.stop(); rig.put(frame(layout)); } }
     wake();
     // Draw right away: a resized canvas is blank until the next frame.
-    if (!lost && layout) { gl.render(scene, camera); }
+    if (!lost && layout) draw();
   }
   let shape = '';
+  const aspect = () => rig.free.w / rig.free.h < 1.05 ? 'tall' : 'wide';
   function reframe(seconds: number) {
     if (!layout) return;
-    const f = rig.free, now = f.w / f.h < 1.05 ? 'tall' : 'wide';
-    if (now !== shape) { shape = now; if (mode === 'show') spareOnly(layout); else restack(layout); settle(layout, mode === 'show' ? Infinity : placed); arrange(true, 0); }
+    const now = aspect(), was = layout.away;
+    if (mode === 'show') spareOnly(layout); else if (now !== shape) restack(layout);
+    if (now !== shape || layout.away || was) { shape = now; settle(layout, mode === 'show' ? Infinity : placed); arrange(seconds === 0 || reduced, .5); }
     if (!userView) aim(frame(layout), seconds);
   }
   const restack = (l: Layout) => { const used = new Set(l.owner), queue = l.owner.filter((t) => t !== null).reverse(); pile(l, [...tiles.filter((t) => !used.has(t)), ...queue]); };
@@ -362,7 +391,7 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions): S
   const thumbs = new Thumbnailer(gl, env.texture, () => dead || lost || document.hidden ? 'stop' : tiles.some((t) => t.move) || rig.moving || dragging ? 'busy' : 'free');
 
   function rebuild(build: Build) {
-    layout = lay(build); shape = rig.free.w / rig.free.h < 1.05 ? 'tall' : 'wide'; sunOver(layout); return layout;
+    layout = lay(build); shape = aspect(); sunOver(layout); return layout;
   }
 
   const stage: Stage = {

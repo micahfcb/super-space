@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BUILDS as ALL } from './builds/index.ts'
 import type { Build } from './geom/types.ts'
 import { stepText } from './geom/words.ts'
@@ -10,6 +10,8 @@ import { Explore } from './components/Explore.tsx'
 import { facts, gatherWords, inOrder } from './components/facts.ts'
 import { Guide } from './components/Guide.tsx'
 import { Icon } from './components/Icon.tsx'
+import { ownedTiles } from './components/inventory.ts'
+import { MyTiles } from './components/MyTiles.tsx'
 import { Settings } from './components/Settings.tsx'
 import { TileDefs } from './components/Tile.tsx'
 import { useInsets, useStage, useWakeLock } from './components/useStage.ts'
@@ -25,7 +27,7 @@ export function App() {
   const [playing, setPlaying] = useState(false)
   const [landed, setLanded] = useState(true)
   const [settled, setSettled] = useState(false)   // the first picture is up: thumbnails may start
-  const [settings, setSettings] = useState(false)
+  const [sheet, setSheet] = useState<'settings' | 'tiles' | null>(null)
   const [burst, setBurst] = useState(false)
 
   // The newest values, for taps that come faster than renders.
@@ -103,7 +105,7 @@ export function App() {
   }, [stage, build, placed])
 
   // ---------- Voice ----------
-  const words = done ? `You built it! ${build.name}!`
+  const words = done ? `You built it! ${build.tip ?? build.blurb}`
     : placed === 0 ? gatherWords(build)
     : placed > 0 ? `${stepText(build, placed - 1)}${facts(build).steady[placed - 1] ? '' : ' Hold it! Grab a helper.'}`
     : ''
@@ -164,6 +166,7 @@ export function App() {
     if (soundOn(now.current.saved)) fanfare()
   }
 
+  const tiles = useMemo(() => ownedTiles(saved.owned), [saved.owned])
   const covered = route.screen === 'all'
   const quiet = !voice && !soundOn(saved)
   return (
@@ -186,7 +189,7 @@ export function App() {
         ) : (
           <>
             <button className="round pill" type="button" onClick={() => go({ screen: 'all', id: build.id }, 'push')}><Icon name="grid" />All builds</button>
-            <button className="round" type="button" aria-label="Settings" onClick={() => setSettings(true)}><Icon name="gear" /></button>
+            <button className="round" type="button" aria-label="Settings" onClick={() => setSheet('settings')}><Icon name="gear" /></button>
           </>
         )}
       </header>
@@ -195,7 +198,8 @@ export function App() {
       <section className="panel" ref={panel} inert={covered}>
         {guide ? (
           <Guide build={build} step={guide.step} done={done} landed={landed} playing={playing} stars={saved.built.length}
-            onStep={(step, scrub) => { if (!fresh()) goStep(step, scrub) }}
+            onMove={(by) => { const r = now.current.route; if (!fresh() && r.screen === 'guide') goStep(r.step + by) }}
+            onScrub={(step) => goStep(step, true)}
             onPlay={() => { if (!fresh()) togglePlay() }}
             onSay={() => void say(words)}
             onReplay={() => void stage?.replay()}
@@ -209,8 +213,10 @@ export function App() {
       </section>
 
       {burst && <Burst onEnd={() => setBurst(false)} />}
-      {covered && <AllBuilds builds={BUILDS} current={build} stage={settled ? stage : null} theme={saved.theme} built={saved.built} onPick={explore} onClose={closeAll} />}
-      {settings && <Settings saved={saved} update={update} onClose={() => setSettings(false)} />}
+      {covered && <AllBuilds builds={BUILDS} current={build} stage={settled ? stage : null} theme={saved.theme} built={saved.built}
+        tiles={tiles} onPick={explore} onTiles={() => setSheet('tiles')} onClose={closeAll} />}
+      {sheet === 'settings' && <Settings saved={saved} update={update} onTiles={() => setSheet('tiles')} onClose={() => setSheet(null)} />}
+      {sheet === 'tiles' && <MyTiles builds={BUILDS} owned={saved.owned} update={update} onClose={() => setSheet(null)} />}
     </div>
   )
 }

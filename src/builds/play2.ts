@@ -20,7 +20,7 @@ const awning = (x: number) => {
 
 export const play2: Build[] = [
   {
-    id: 'christmas-tree', name: 'Christmas Tree', category: 'play', level: 1, view: 0,
+    id: 'christmas-tree', name: 'Christmas Tree', category: 'pictures', level: 1, view: 0,
     blurb: 'A giant tree picture on the floor. Now it needs presents!',
     tip: 'Decorate it with paper balls, ribbons and a paper star.',
     panels: ordered([
@@ -34,7 +34,7 @@ export const play2: Build[] = [
     ]),
   },
   {
-    id: 'giant-diamond', name: 'Giant Diamond', category: 'play', level: 1, view: 0,
+    id: 'giant-diamond', name: 'Giant Diamond', category: 'pictures', level: 1, view: 0,
     blurb: 'The biggest jewel in the world, and it is all yours!',
     tip: 'Lay shiny foil on the tiles to make it sparkle.',
     panels: ordered([
@@ -123,19 +123,6 @@ export const play2: Build[] = [
     panels: ordered([
       ...box({ w: 2, d: 1, back: ['R-', 'ww'], left: ['s', 's'], right: ['s', 's'] }), ...wall([1, 0, 0], 'z', ['s']),
       flat(0, 1, 0), flat(1, 1, 0), ...hipRoof(0, 2, 0, 2), flat(0, 0, 1), flat(1, 0, 1),
-    ]),
-  },
-  {
-    id: 'giant-robot', name: 'Giant Robot', category: 'play', level: 3, view: 20,
-    blurb: 'Beep boop! Step in at the back and do the robot voice.',
-    tip: 'Tape paper buttons on the tummy and two paper eyes on the head.',
-    panels: ordered([
-      ...box({ w: 2, d: 1, front: ['D-', 'R-'], left: ['s', 's'], right: ['s', 's'] }),
-      ...[0, 1].map((z) => tile('trapezoid', [0, 2, z], [2, 2, z], [1.5, 2 + H, z], [0.5, 2 + H, z])),
-      ...[0, 2].map((x) => tile('square', [x, 2, 0], [x, 2, 1], [x ? 1.5 : 0.5, 2 + H, 1], [x ? 1.5 : 0.5, 2 + H, 0])),
-      ...box({ x: 0.5, y: 2 + H, w: 1, d: 1, front: ['w'], back: ['s'], left: ['s'], right: ['s'] }),
-      ...wedge(2, 1, 0, 1), ...wedge(0, 1, 0, -1, false, 'window'),
-      tile('triangle', [0, 0, 1], [1, 0, 1], [0.5, 0, 1 + H]), tile('triangle', [1, 0, 1], [2, 0, 1], [1.5, 0, 1 + H]),
     ]),
   },
   {

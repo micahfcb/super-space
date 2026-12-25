@@ -14,7 +14,7 @@ export type Counts = Record<Shape, number>;
  */
 export interface Panel { shape: Shape; v: Vec3[] }
 
-export const CATEGORIES = ['forts', 'homes', 'space', 'vehicles', 'animals', 'play'] as const;
+export const CATEGORIES = ['forts', 'homes', 'space', 'vehicles', 'animals', 'play', 'pictures', 'places', 'games'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export interface Build {

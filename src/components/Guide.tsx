@@ -1,8 +1,9 @@
 import type { CSSProperties } from 'react'
 import { SHAPES, type Build } from '../geom/types.ts'
 import { SHAPE_NAMES, stepText } from '../geom/words.ts'
-import { countTiles, facts, tileWords } from './facts.ts'
+import { facts, tileWords } from './facts.ts'
 import { Icon, type IconName } from './Icon.tsx'
+import { countTiles } from './inventory.ts'
 import { Tile } from './Tile.tsx'
 
 interface Props {
@@ -12,7 +13,8 @@ interface Props {
   landed: boolean       // the last tile's flight is over
   playing: boolean
   stars: number
-  onStep: (step: number, scrub?: boolean) => void
+  onMove: (by: 1 | -1) => void
+  onScrub: (step: number) => void
   onPlay: () => void
   onSay: () => void
   onReplay: () => void
@@ -70,7 +72,7 @@ export function Guide(p: Props) {
         <input className="scrub" type="range" min={0} max={total} step={1} value={step} aria-label="Step"
           aria-valuetext={step ? `Step ${step} of ${total}` : 'Get the tiles'}
           style={{ '--at': step / total } as CSSProperties}
-          onChange={(e) => p.onStep(Number(e.target.value), true)} />
+          onChange={(e) => p.onScrub(Number(e.target.value))} />
       )}
 
       {done ? (
@@ -80,11 +82,11 @@ export function Guide(p: Props) {
         </div>
       ) : (
         <div className="controls">
-          <button className="round" type="button" aria-label="Step back" disabled={step === 0} onClick={() => p.onStep(step - 1)}><Icon name="prev" /></button>
+          <button className="round" type="button" aria-label="Step back" disabled={step === 0} onClick={() => p.onMove(-1)}><Icon name="prev" /></button>
           <button className="round" type="button" aria-label={p.playing ? 'Pause' : 'Play all steps'} onClick={p.onPlay}><Icon name={p.playing ? 'pause' : 'play'} /></button>
           {last
             ? <button className="btn-primary" type="button" disabled={!p.landed} onClick={p.onFinish}>I built it!</button>
-            : <button className="btn-primary" type="button" onClick={() => p.onStep(step + 1)}>{step ? 'Next' : 'Start'}<Icon name="next" /></button>}
+            : <button className="btn-primary" type="button" onClick={() => p.onMove(1)}>{step ? 'Next' : 'Start'}<Icon name="next" /></button>}
         </div>
       )}
     </div>

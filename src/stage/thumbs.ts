@@ -54,14 +54,15 @@ void main() { vec4 c = texture2D(map, vUv); vec3 v = c.a > .001 ? c.rgb / c.a : 
   const mat3 O = mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602);
   v = clamp(O * fit(I * (v * exposureK / .6)), 0., 1.);
   v = mix(v * 12.92, 1.055 * pow(v, vec3(1. / 2.4)) - .055, step(.0031308, v));
-  gl_FragColor = vec4(v, c.a); }`,
+  vec2 e = smoothstep(vec2(0.), vec2(.09, .12), min(vUv, 1. - vUv)); // the shadow fades out before the picture ends
+  gl_FragColor = vec4(v, c.a * mix(e.x * e.y, 1., smoothstep(.9, .98, c.a))); }`,
     });
     const quad = new Mesh(new PlaneGeometry(2, 2), grade), qs = new Scene(); quad.frustumCulled = false; qs.add(quad);
     return { scene, mats, set, key, contact, floor, hdr, out, grade, quad, qs, cam: new PerspectiveCamera(28, W / H, .1, 60), flat: new OrthographicCamera() };
   }
 
   private idle(): Promise<void> {
-    return new Promise((r) => { if ('requestIdleCallback' in window) requestIdleCallback(() => r(), { timeout: 400 }); else setTimeout(r, 40); });
+    return new Promise((r) => { if ('requestIdleCallback' in window) requestIdleCallback(() => r(), { timeout: 160 }); else setTimeout(r, 40); });
   }
   private async calm() {
     for (;;) {

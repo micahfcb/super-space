@@ -56,17 +56,18 @@ export function felt() {
     for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) {
       if (x + ox < -r || x + ox > S + r || y + oy < -r || y + oy > S + r) continue;
       const gr = col.g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
-      gr.addColorStop(0, v ? 'rgba(255,255,255,.10)' : 'rgba(46,50,58,.10)'); gr.addColorStop(1, v ? 'rgba(255,255,255,0)' : 'rgba(46,50,58,0)');
+      gr.addColorStop(0, v ? 'rgba(255,255,255,.022)' : 'rgba(46,50,58,.022)'); gr.addColorStop(1, v ? 'rgba(255,255,255,0)' : 'rgba(46,50,58,0)');
       col.g.fillStyle = gr; col.g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2);
     }
   }
   const layers: [string, string, number, number, number][] = [
     // colour, height, count, width, length
-    ['rgba(64,68,78,.34)', 'rgba(40,40,40,.4)', 5200, 1.5, 20],
-    ['rgba(252,252,254,.34)', 'rgba(225,225,225,.4)', 5200, 1.4, 22],
-    ['rgba(88,93,104,.36)', 'rgba(70,70,70,.45)', 6000, 1.1, 15],
-    ['rgba(255,255,255,.46)', 'rgba(255,255,255,.5)', 5200, 1, 17],
-    ['rgba(48,51,60,.42)', 'rgba(20,20,20,.5)', 2600, .9, 13],
+    ['rgba(70,74,84,.30)', 'rgba(40,40,40,.4)', 9000, 1.5, 12],
+    ['rgba(252,252,254,.32)', 'rgba(225,225,225,.4)', 9000, 1.5, 12],
+    ['rgba(80,85,96,.40)', 'rgba(70,70,70,.45)', 9000, 1.1, 14],
+    ['rgba(255,255,255,.55)', 'rgba(255,255,255,.5)', 9000, 1.1, 14],
+    ['rgba(46,49,58,.46)', 'rgba(20,20,20,.5)', 4200, 1, 11],
+    ['rgba(255,255,255,.75)', 'rgba(255,255,255,.6)', 1500, 1, 22],
   ];
   for (const [ink, high, count, width, len] of layers) {
     const path = new Path2D();

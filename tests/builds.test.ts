@@ -31,3 +31,12 @@ test('fast enough for a phone', () => {
   const ms = (performance.now() - t) / 5;
   assert.ok(ms < 60, `${ms.toFixed(1)} ms`); // target 20 ms on a Mac; the margin is for busy machines
 });
+
+test('extra hold steps point at real steps', async () => {
+  const { HOLDS } = await import('../src/builds/holds.ts');
+  for (const [id, steps] of Object.entries(HOLDS)) {
+    const build = BUILDS.find((b) => b.id === id);
+    assert.ok(build, `${id} is not a build`);
+    for (const n of steps) assert.ok(n >= 1 && n < build.panels.length, `${id} has no step ${n}`);
+  }
+});

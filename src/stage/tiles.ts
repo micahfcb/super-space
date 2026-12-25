@@ -17,7 +17,7 @@ export const THICK = .0216; // room one tile takes in a stack (corner caps are t
 
 /** Real 3D look of each set: edging, corner plastic, felt. */
 export const PALETTE: Record<ThemeId, { strip: string; cap: string; felt: string }> = {
-  charcoal: { strip: '#5c6067', cap: '#868b94', felt: '#979ca5' },
+  charcoal: { strip: '#565e69', cap: '#808997', felt: '#929baa' },
   teal: { strip: '#3fbfae', cap: '#62cfbf', felt: '#8b929b' },
   blue: { strip: '#2478c8', cap: '#3d8edb', felt: '#949ca8' },
   orange: { strip: '#ec5f22', cap: '#f8763a', felt: '#9a9896' },

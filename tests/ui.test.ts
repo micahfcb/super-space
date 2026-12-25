@@ -1,7 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { BUILDS } from '../src/builds/index.ts'
 import { BIG_SET, type Build, type Counts, type Shape } from '../src/geom/types.ts'
-import { heightWords, inOrder, missingTiles, possibleBuilds, gatherWords } from '../src/components/facts.ts'
+import { heightWords, inOrder, gatherWords } from '../src/components/facts.ts'
+import { MOST, ONE_BIG_SET, cleanOwned, missingTiles, needWords, ownedTiles, possibleBuilds, totalTiles } from '../src/components/inventory.ts'
+import { createStore } from '../src/store.js'
 import { DEFAULTS, finish, parseRoute, routeHash, saveStep, setAudio, soundOn, toggleMute, validate, voiceOn, type Route } from '../src/state.ts'
 
 const make = (id: string, shapes: Shape[], more: Partial<Build> = {}): Build =>
@@ -59,7 +62,39 @@ test('an inventory says which builds are possible', () => {
   assert.deepEqual(missingTiles(hut, { ...none, square: 1 }), { square: 1, window: 1, triangle: 1 })
 })
 
+test('sets and extras add up, by shape', () => {
+  assert.deepEqual(ownedTiles(ONE_BIG_SET), BIG_SET)
+  const both = ownedTiles({ sets: { big: 2, little: 1 }, extras: { ...ONE_BIG_SET.extras, trapezoid: 3 } })
+  assert.deepEqual(both, { square: 30, window: 6, triangle: 16, trapezoid: 11, rectangle: 2, door: 2 })
+  assert.equal(totalTiles(both), 67)
+  assert.equal(totalTiles(ownedTiles({ ...ONE_BIG_SET, sets: { big: 0, little: 1 } })), 16)
+})
+
+test('a locked build names what is missing, and a window is not a square', () => {
+  const little = ownedTiles({ ...ONE_BIG_SET, sets: { big: 0, little: 1 } })
+  const tower = make('tower', [...Array<Shape>(11).fill('square'), 'window'])
+  assert.deepEqual(possibleBuilds([hut, car, tower], little), [hut])
+  assert.equal(needWords(missingTiles(tower, little)), 'You need 1 more square')
+  const ramp = make('ramp', ['trapezoid', 'trapezoid', 'door'])
+  assert.equal(needWords(missingTiles(ramp, { ...little, door: 1 })), 'You need 2 more trapezoids')
+  assert.equal(needWords(missingTiles(ramp, little)), 'You need 3 more tiles')
+})
+
+test('one Big Set can make every design', () => {
+  assert.equal(possibleBuilds(BUILDS, ownedTiles(ONE_BIG_SET)).length, BUILDS.length)
+})
+
+test('an old save gets one Big Set and keeps the rest', () => {
+  const old = JSON.stringify({ build: 'hut', guiding: false, steps: {}, built: ['hut'], theme: 'teal', sound: true, voice: false, muted: false })
+  const storage = { getItem: () => old, setItem() {}, removeItem() {} }
+  const s = createStore(DEFAULTS, { storage: storage as never, validate }).load()
+  assert.deepEqual([s.owned, s.built, s.theme, s.voice], [ONE_BIG_SET, ['hut'], 'teal', false])
+  assert.deepEqual(cleanOwned({ sets: { big: 0, little: 999 }, extras: { door: -1, square: 2.5, window: 3 } } as never),
+    { sets: { big: 0, little: MOST }, extras: { ...ONE_BIG_SET.extras, window: 3 } })
+})
+
 test('heights, order and the gather sentence read well', () => {
+  assert.equal(heightWords(0), 'Flat on the floor')
   assert.deepEqual([12, 20, 34, 40, 60].map(heightWords), ['1 foot tall', '1½ feet tall', '3 feet tall', '3½ feet tall', '5 feet tall'])
   const hard = make('big', ['square'], { level: 3 })
   assert.deepEqual(inOrder([car, hard, hut]).map((b) => b.id), ['hut', 'big', 'car'])

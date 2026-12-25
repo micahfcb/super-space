@@ -43,14 +43,4 @@ export const animals: Build[] = [
       ...pyramid(cell(0, 2, 0), [1]), ...pyramid(cell(1, 2, 0), [3]),
     ]),
   },
-  {
-    id: 'sea-turtle', name: 'Sea Turtle', category: 'animals', level: 2, view: 35,
-    blurb: 'A slow and steady friend with a hard shell and four flippers.',
-    tip: 'Make two big paper eyes for the head.',
-    panels: ordered([
-      ...cupola4(0, 0, 0, { lid: 'window' }),
-      paddle(0, 'square'), paddle(1, 'square'), paddle(3, 'square'), paddle(5, 'square'), paddle(7, 'square'), paddle(4, 'triangle'),
-      tile('triangle', [-0.5, 0, RIM + 1], [0.5, 0, RIM + 1], [0, 0, RIM + 1 + H]), // the nose
-    ]),
-  },
 ];

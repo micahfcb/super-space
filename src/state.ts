@@ -2,6 +2,7 @@
 import type { Build } from './geom/types.ts'
 import { THEMES, type ThemeId } from './stage/types.ts'
 import { createStore } from './store.js'
+import { ONE_BIG_SET, cleanOwned, type Owned } from './components/inventory.ts'
 
 export interface Saved {
   build: string                  // the last build on screen
@@ -9,6 +10,7 @@ export interface Saved {
   steps: Record<string, number>  // tiles placed so far, per build
   built: string[]                // builds with a star
   theme: ThemeId
+  owned: Owned                   // the family's sets and extra tiles
   sound: boolean
   voice: boolean
   muted: boolean                 // the guide's quick mute, over both sound and voice
@@ -16,7 +18,8 @@ export interface Saved {
 
 /** The family owns the grey set, so grey is the default. */
 export const DEFAULTS: Saved = {
-  build: '', guiding: false, steps: {}, built: [], theme: 'charcoal', sound: true, voice: true, muted: false,
+  build: '', guiding: false, steps: {}, built: [], theme: 'charcoal', owned: ONE_BIG_SET,
+  sound: true, voice: true, muted: false,
 }
 
 /** Keeps only fields with the right type, so an old or edited save never breaks the app. */
@@ -30,6 +33,7 @@ export function validate(s: Saved): Saved {
     steps: Object.fromEntries(steps),
     built: Array.isArray(s.built) ? [...new Set(s.built.filter((id) => typeof id === 'string'))] : [],
     theme: THEMES.includes(s.theme) ? s.theme : DEFAULTS.theme,
+    owned: cleanOwned(s.owned),
     sound: flag(s.sound, true),
     voice: flag(s.voice, true),
     muted: flag(s.muted, false),

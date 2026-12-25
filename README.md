@@ -1,53 +1,68 @@
 # Super Space Builds
 
-Spin 3D forts, rockets and castles, then build them panel by panel with a 24-piece magnetic fort set.
+Spin 3D forts, rockets and animals, then build them tile by tile with a real 24-panel giant magnetic fort set.
 
-Live at https://micahfcb.github.io/super-space/. It is made for a phone first. On an iPhone, open it in Safari and tap **Share → Add to Home Screen** to open it full screen like an app.
+Live at https://micahfcb.github.io/super-space/. It is made for a tablet or a phone. On an iPhone or iPad, open it in Safari and tap **Share → Add to Home Screen** to open it full screen like an app.
 
-It is a static site: plain HTML, CSS, and JavaScript modules with no build step and no packages. Progress is saved in the browser on this device (see "Saved data").
+**Unofficial fan site, not made by Superspace.** It uses no logo, photo or text from the maker. A grown-up should help with tall builds. Never climb, sit or stand on a build.
+
+## What it does
+
+- **Explore:** pick a design, and turn it around in 3D.
+- **All builds:** see every design, by kind, with the easy ones first.
+- **Guide:** see which tiles to get, then add one tile per step. A voice reads each step. "Hold it!" shows when the build cannot stand on its own yet.
+- **My tiles:** choose your sets and extra tiles. Builds that need more tiles get a lock and show what is missing. You can still watch them in 3D.
+- **Settings:** the colour of your tiles, sounds, the voice, and your stars.
+
+The app starts with one 24-panel Big Set, and every design in the app fits it. The tests check the geometry of each one.
 
 ## Files
 
 | File | What it does |
 | --- | --- |
-| `index.html` | Page layout. The block between the `assets` markers is written by `npm run stamp`. |
-| `styles.css` | All styles. Colors, type, and spacing come from the tokens at the top. |
-| `js/main.js` | Starts the app. |
-| `js/store.js` | Saves and loads state under one `localStorage` key. |
-| `js/shell.js` | Build label and other app plumbing. |
-| `manifest.webmanifest` | Name, colors, and icons for Add to Home Screen. |
-| `icons/` | `icon.svg` and the PNG icons made from it. |
-| `scripts/stamp.js` | Stamps every file URL in `index.html` so phones never mix old and new files. |
-| `scripts/icons.sh` | Makes the PNG icons from `icons/icon.svg` with macOS `sips`. |
-| `tests/` | Node tests. `stamp.test.js` fails when a file loads without a current stamp. |
+| `index.html` | The page. Vite writes the build id into it. |
+| `src/App.tsx` | Connects the screens, the 3D stage, the voice and the saved state. |
+| `src/state.ts` | Saved state and links (`#/b/<id>`, `#/b/<id>/build/<step>`). Pure functions. |
+| `src/store.js` | Reads and writes one `localStorage` key. |
+| `src/sound.ts` | The snap, the fanfare and the voice. No sound files. |
+| `src/styles.css` | All styles. Colours, sizes and spacing come from the tokens at the top. |
+| `src/components/` | The screens, the tile pictures, the icons, `facts.ts` (plain words) and `inventory.ts` (your sets, and what they can build). |
+| `src/stage/` | The 3D room and the tile animations (three.js). It loads after the page. |
+| `src/geom/` | Tile shapes, the checks that a build is possible, and the step sentences. |
+| `src/builds/` | The designs, one file per category. |
+| `public/` | The icons, the font with its license, and the web app manifest. |
+| `scripts/icons.sh` | Makes the PNG icons from `public/icons/icon.svg` with macOS `sips`. |
+| `tests/` | Node tests. |
+| `docs/` | The built site that GitHub Pages serves. Do not edit it by hand. |
+| `DESIGN.md` | The design spec and the facts about the tiles. |
 
 ## Run locally
 
 ```sh
-npm run serve    # then open http://127.0.0.1:5190 (PORT=8123 npm run serve for another port)
-npm test         # unit tests and the stamp checks
+npm install
+npm run dev      # opens a local server and prints its address
+npm test         # unit tests
+npm run build    # checks the types and writes docs/
 ```
 
-ES modules do not load from `file://`, so always open the app through the server.
+Pages on this computer are silent, so tests disturb nobody. Add `?sound=1` to the address to hear them.
 
 ## Publish changes
 
-The repo publishes to GitHub Pages from the `main` branch, root folder. To change the app, ask the agent:
+GitHub Pages serves the `docs/` folder of the `main` branch. To change the app, ask the agent:
 
 ```text
 /ghp-app <the change> in super-space
 ```
 
-After editing it yourself, publish with the ghp-app script:
-
-```sh
-bash ~/.agents/skills/ghp-app/scripts/publish.sh . --message "What changed, in plain words"
-```
-
-Use the script rather than `git push`. It stamps the file URLs, runs the tests, commits with your GitHub noreply email, and waits until the live site shows the new build.
-
-GitHub takes about a minute to publish. The app shows its build id at the bottom (for example "Build 3f9a2c1b"). When the phone shows the new id, it runs the new build. To skip the phone's 10-minute cache, open the live link with `?v=<build id>` on the end.
+GitHub takes about a minute to publish. **Settings** in the app shows the build id. When it changes, the device runs the new version.
 
 ## Saved data
 
-Everything lives under one `localStorage` key, `super-space:v1`. All apps on the same `github.io` account share one storage area, so the key starts with the repo name. If storage is blocked, the app still works for the session. Safari can delete storage for sites you have not visited in 7 days, unless the app is on the Home Screen.
+The app saves the last screen, the step of each build, the stars, your tiles and the settings. They stay in this browser, under the `localStorage` key `super-space:v1`. Nothing is sent anywhere, and the app has no accounts, no tracking and no private data.
+
+If storage is blocked, the app still works until you close it. Safari can delete the data after 7 days without a visit, unless the app is on the Home Screen.
+
+## Credits
+
+The font is Baloo 2, under the SIL Open Font License (`public/fonts/baloo-2-LICENSE`).

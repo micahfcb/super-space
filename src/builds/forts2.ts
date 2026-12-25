@@ -35,17 +35,6 @@ export const forts2: Build[] = [
     ]),
   },
   {
-    id: 'courtyard-castle', name: 'Courtyard Castle', category: 'forts', level: 3, view: 32,
-    blurb: 'Cross the drawbridge, then guard the yard from the tall tower.',
-    tip: 'Lay a blue blanket in front for the moat.',
-    panels: ordered([
-      ...box({ w: 2, d: 2, front: ['s.'], back: ['w.', 's.', 'ss'], left: ['s.', 's.', 'R-'], right: ['D-'] }),
-      ...wall([1, 1, 0], 'z', ['s', 's']), ...wall([0, 1, 1], 'x', ['w', 's']),
-      ...pyramid(cell(0, 3, 0)),
-      tile('trapezoid', [1, 0, 2], [2, 0, 2], [2.5, 0, 2 + TRI_H], [0.5, 0, 2 + TRI_H]),
-    ]),
-  },
-  {
     id: 'hexagon-hideout', name: 'Honeycomb Hideout', category: 'forts', level: 2, view: 30,
     blurb: 'Six sides, one door, and room for a whole swarm of busy bees.',
     tip: 'Cut out paper bees and tape them by the windows.',

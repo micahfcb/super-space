@@ -30,6 +30,10 @@ This is an unofficial family fan site. Never copy the maker's logo, photos or te
    not steady yet, a scrub bar with progress, Back, Play/Pause (plays all steps like a video), and Next (primary, near the
    thumb). A speaker button reads the step aloud. After the last tile: a finish moment, "You built it!", and "Next build".
 3. **Settings** sheet: colour of our set, sound, voice, build label, "Unofficial fan site" note, and the safety note for parents.
+4. **My tiles** sheet, opened from All builds ("My tiles: 24") and from Settings. Pick sets (Big Set, Little Set) and how many, add
+   extra tiles per shape, and see the total and "You can build 66 of 66" live. In All builds, a build that needs more tiles is dimmed with a
+   lock and comes after the ones that fit. A tap shows what is missing in place ("You need 4 more trapezoids") and "See it in 3D".
+   Previous, next and the filmstrip always show every build.
 
 States: saved in localStorage (last build, step per build, built stars, colour, sound, voice). Reload restores the same place.
 WebGL missing: a plain message. Tablet at 840 px and wider: the 3D stage fills the left, and the panel sits on the right.
@@ -70,3 +74,9 @@ WebGL missing: a plain message. Tablet at 840 px and wider: the 3D stage fills t
 - 2026-12-25: Tier 2 (three.js, over 800 lines). Repo `super-space`, account micahfcb. Not listed on the games page: it is a guide.
 - 2026-12-25: first release has 10 builds, then more by category. Later: "My tiles" (choose sets, unlock builds).
 - 2026-12-25: the family's own set is the grey one. The default theme is `charcoal`: grey ribbed edging and grey corner caps on grey heathered felt. This replaces teal as the default everywhere. Aqua stays only as a UI token if it still fits.
+- 2026-12-25: three more categories: `pictures` (Floor Pictures, flat on the floor), `places` (Famous Places), `games` (Games). Target: about 100 builds.
+- 2026-12-25: "My tiles" is in. The default is one Big Set, also for older saves, so nothing is locked. Shapes match exactly: a window does not
+  stand in for a square. The Little Set (10 squares, 2 windows, 4 triangles) comes from the maker's page through a search result.
+  Add-on packs have no name in the app, because their contents are not verified. The stage still holds the 24 tiles of one Big Set.
+- 2026-12-25: nine categories. The chip rows scroll, always cut one chip as a hint, and leave out a category without builds.
+- 2026-12-25: a second force check (floor pushes up only, friction 0.4) removed Moon Lander, Courtyard Castle and Giant Robot, and added `src/builds/holds.ts`. 113 builds.
