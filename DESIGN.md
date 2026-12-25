@@ -86,5 +86,12 @@ WebGL missing: a plain message. Tablet at 840 px and wider: the 3D stage fills t
 - 2026-12-25, Twin Tower Castle, first version (20 tiles, back wall open in the upper middle), built by the family with real tiles. The tower
   over the long rectangle was decently stable. The tower that stands on single squares got wobbly once its triangles were on, and looked as if
   a push from the front could send it over backward. A square in the open spot at the back made it better, "stable-ish", still a little wobbly.
+- More from the same build: it stands, and stayed up until a child broke it on purpose. It wobbles when children touch it a little, and it feels as if it
+  might fall if a child builds it alone or if the connections are not lined up. The parent's view: the bottom and the top do not keep it rigid.
+- The floor under it: engineered wood, flat, hard and smooth. No rug.
+- Policy from the parent: some wobble is fine, so no build is cut for it. Make the same design sturdier with the tiles we have, then improve the order, then
+  say "gentle hands". Tiles are scarce: 1 or 2 bracing tiles per build, 3 only for the tallest, and never a full floor by default.
+- `src/geom/sturdy.ts` is set up against these reports. It is a model without measured magnets: new real reports go here first, and the model follows them.
 - Maker's tips (getsuperspace.com/pages/tips-guides, through search results): start with a floor for the best stability, build the walls
   around it, and line up the clips. A third party sells printed clips for corners and roofs, a sign that these seams are the weak point.
+- 2026-12-25 (corrects the grey decision above): the family's set is the sand one. The default theme is `sand`.

@@ -16,9 +16,9 @@ export interface Saved {
   muted: boolean                 // the guide's quick mute, over both sound and voice
 }
 
-/** The family owns the grey set, so grey is the default. */
+/** The family owns the sand set, so sand is the default. */
 export const DEFAULTS: Saved = {
-  build: '', guiding: false, steps: {}, built: [], theme: 'charcoal', owned: ONE_BIG_SET,
+  build: '', guiding: false, steps: {}, built: [], theme: 'sand', owned: ONE_BIG_SET,
   sound: true, voice: true, muted: false,
 }
 

@@ -1,10 +1,11 @@
 # How to add a build
 
 1. Open the category file (`forts.ts`, `homes.ts`, `space.ts`, `vehicles.ts`, `animals.ts`, `play.ts`) and add an object to its array.
-   Wrap the tiles in `ordered([...])`: it sorts them into a safe build order. Without it, your own order is used.
+   Wrap the tiles in `ordered([...])`: it sorts them into a safe build order. Without it, your own order is used. Do not reorder its result by hand.
 2. Run `node scripts/check-builds.ts <id>` (errors and every step in words), then `node scripts/check-builds.ts` (all, with duplicates).
 3. Look at it: `node scripts/sheet.ts /tmp/sheet.png <id>` draws the best view, the back, and a view from above.
-4. Run `node --test tests/builds.test.ts tests/geom.test.ts`.
+4. Run `node scripts/sturdy.ts <id>`: the grade, the weakest spot, and the tiles or moves that help most. Aim for `solid` or `steady`.
+5. Run `node scripts/sturdy.ts --write` after any change to tiles. It saves the grades and the best build order. Then run `npm test`.
 
 **Units:** 1 = 20 in. Front is +z, right is +x, up is +y, the floor is y = 0. `view: 0` looks at the front, `90` at the right side.
 **Set:** 10 square, 2 window, 6 triangle, 4 trapezoid, 1 rectangle, 1 door. Max height 4. A grand build uses 20 to 24 tiles and lets a child in.
@@ -39,6 +40,26 @@
 - **Stiff:** a tile whose sides join held tiles (or the floor) in two different directions. Two standing walls in an L. Any closed box corner.
 - **Floppy:** one tile standing alone. A flat fence. A flag, single battlement or sign on one side only. A fin that does not touch the floor.
   Six flat triangles round a point (use 2 trapezoids). A gable with no end triangle. Upper walls in one line without a corner.
+
+## Sturdy designs
+
+The rules above ask "can it move at all?". `src/geom/sturdy.ts` asks "how much does it sway when a child bumps it?". Its score is 100 for the
+first Twin Tower Castle, which a family built: it stood, and it wobbled. Lower is better: `solid` to 33, `steady` to 62, `gentle` to 95, then `wobbly`.
+The numbers come from a model without measured magnets. Trust the order of two designs, not one point more or less.
+
+1. **One tile to spare? Lay it flat on top, over the middle of the longest open stretch.** It ties the front to the back.
+   A 3 wide, 2 high box goes from 70 to 49, and from 295 to 53 when its front has a gap at the bottom. Lids on all three cells: 21.
+2. **An upper inner wall is the second choice** (3 wide: 70 to 61), equal to a lid when the form is 2 wide, and better when it is 4 wide (130 to 79).
+3. **Floor tiles do little for a tall form** (70 to 69). They stop low, light walls from sliding on smooth wood: one tile in the middle takes a
+   3 wide, 1 high ring from 262 to 22. A rug or a yoga mat does the same for free. Never spend tiles on a full floor.
+4. **Close the U.** Three walls and no front fall open. A lid at the top (45) beats a lid at 20 in (64) and a floor (115).
+5. **Finish a tower roof on all sides, or put a lid beside it.** Both missing inner triangles: 67 to 43. One lid over the gate: 67 to 42. Only one of the triangles: 0.
+6. **No free upper corners.** A top tile with one free upright side is the weakest spot of most builds. Close the gap next to it or tie its top edge.
+7. **Put the long rectangle high, across the join of two parts.** Low walls can have the gaps. The castle moved its back rectangle up, took one square
+   out of the low back wall, and made it the lid over the gate: 67 to 41, with the same 21 tiles.
+8. **Feet that lean out need a tie.** Tents and flared bases slide apart on smooth wood. Join the feet with a floor tile, or ask for a rug in the `tip`.
+9. **Wide beats tall.** A 1 wide tower scores 10 at 40 in and 39 at 60 in. Three high needs a neighbour, a fin, or a wider base.
+10. **Order:** close one corner first, then the ring, then the upper walls, then the lid, and the roofs last. `ordered()` does this for you.
 
 ## Errors and fixes
 

@@ -36,9 +36,9 @@ test('without a hash, the app opens at the last place', () => {
   assert.deepEqual(parseRoute('', builds, { ...saved, guiding: false }), { screen: 'explore', id: 'hut' })
 })
 
-test('a damaged save is cleaned, and grey is the default tile colour', () => {
+test('a damaged save is cleaned, and sand is the default tile colour', () => {
   const bad = { build: 7, guiding: 'yes', steps: { hut: 2, car: -1, x: 'a' }, built: ['hut', 'hut', 3], theme: 'pink', sound: false, voice: null, muted: 1 }
-  assert.deepEqual(validate(bad as never), { ...DEFAULTS, steps: { hut: 2 }, built: ['hut'], theme: 'charcoal', sound: false })
+  assert.deepEqual(validate(bad as never), { ...DEFAULTS, steps: { hut: 2 }, built: ['hut'], theme: 'sand', sound: false })
 })
 
 test('finishing gives one star and starts the next run from the first tile', () => {

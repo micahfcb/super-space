@@ -9,7 +9,7 @@ import { Tile } from './Tile.tsx'
 const THEME_NAMES: Record<ThemeId, string> = {
   charcoal: 'Grey', teal: 'Teal', blue: 'Blue', orange: 'Orange', pine: 'Pine', sand: 'Sand',
 }
-const CHOICES = [...THEMES].sort((a, b) => Number(b === 'charcoal') - Number(a === 'charcoal'))
+const CHOICES = [...THEMES].sort((a, b) => Number(b === 'sand') - Number(a === 'sand'))
 
 interface Props {
   saved: Saved

@@ -3,6 +3,7 @@
 import type { Panel, Shape, Vec3 } from './types.ts';
 import { add, centre, dist, dot, fits, len, mul, seams, sub, unit } from './analyze.ts';
 import type { Seam } from './analyze.ts';
+import { ORDER } from '../builds/sturdy-data.ts';
 
 export const TRI_H = Math.sqrt(3) / 2;            // 0.8660 height of a flat triangle or trapezoid, and of a gable roof
 export const PYR4 = Math.SQRT1_2;                 // 0.7071 height of a 4-triangle pyramid, a frustum, a hip roof, a cupola4
@@ -170,11 +171,29 @@ export const mirrorZ = (panels: Panel[], z = 0) => map(panels, (v) => [v[0], v[1
 
 // ---------- build order ----------
 
+/** The tiles in a fixed sequence, and a key that is the same for every order of the same tiles. */
+export function canonical(panels: Panel[]): { key: string; tiles: Panel[] } {
+  const name = (p: Panel) => p.shape + p.v.map((v) => v.map((x) => Math.round(x * 50 + 0.1371)).join()).sort().join(';'); // the shift: see signature()
+  const named = panels.map((p) => ({ p, n: name(p) })).sort((a, b) => (a.n < b.n ? -1 : a.n > b.n ? 1 : 0));
+  let h1 = 0x811c9dc5, h2 = 0x1b873593;
+  for (const ch of named.map((t) => t.n).join('|')) { h1 = Math.imul(h1 ^ ch.charCodeAt(0), 0x01000193); h2 = Math.imul(h2 ^ ch.charCodeAt(0), 0x5bd1e995) ^ (h2 >>> 15); }
+  return { key: (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36), tiles: named.map((t) => t.p) };
+}
+
 /**
- * Sorts tiles into a build order: from the ground up, always joined, with as few "hold it" steps as a quick rule can find.
- * The rule: a tile holds itself when two of its sides, in different directions, join the floor or held tiles.
+ * Sorts tiles into a build order. `node scripts/sturdy.ts --write` searches the order that stands best at every step and keeps it
+ * in sturdy-data.ts. A new design that is not in there yet gets the order of a quick rule.
  */
 export function ordered(panels: Panel[]): Panel[] {
+  const { key, tiles } = canonical(panels), found = ORDER[key];
+  return found?.length === tiles.length ? [...found].map((c) => tiles[c.charCodeAt(0) - 97]) : quickOrder(panels);
+}
+
+/**
+ * From the ground up, always joined, with as few "hold it" steps as a quick rule can find.
+ * The rule: a tile holds itself when two of its sides, in different directions, join the floor or held tiles.
+ */
+export function quickOrder(panels: Panel[]): Panel[] {
   const n = panels.length, sm: Seam[] = seams(panels), at = panels.map(centre);
   // A tile that hangs by its sides, with no level edge below, waits for the tiles at its top.
   const low = panels.map((p) => {
