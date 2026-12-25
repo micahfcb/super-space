@@ -21,9 +21,10 @@ export const homes2: Build[] = [
     blurb: 'Room for two sleeping bags and one very big bear story.',
     tip: 'Bring pillows and a torch for shadow animals.',
     panels: ordered([
-      ...[0, 1].flatMap((z) => [0, 1].map((k) => tile('square', ...[z, z + 1].flatMap((q) =>
-        [[k / 2, k * H, q], [(k + 1) / 2, (k + 1) * H, q]] as [number, number, number][])))),
-      ...(['rectangle', 'door'] as const).map((s, z) => tile(s, [2, 0, z], [2, 0, z + 1], [1, 2 * H, z + 1], [1, 2 * H, z])),
+      // Long tiles face each other at the front, squares at the back: each long tile holds a side together.
+      ...[0, 2].flatMap((x) => [0, 1].map((k) => tile('square', ...[0, 1].flatMap((z) =>
+        [[x + (1 - x) * k / 2, k * H, z], [x + (1 - x) * (k + 1) / 2, (k + 1) * H, z]] as [number, number, number][])))),
+      ...(['rectangle', 'door'] as const).map((s, i) => tile(s, [2 * i, 0, 1], [2 * i, 0, 2], [1, 2 * H, 2], [1, 2 * H, 1])),
       tile('trapezoid', [0, 0, 0], [2, 0, 0], [1.5, H, 0], [0.5, H, 0]),
       ...[0, 2].map((z) => tile('triangle', [0.5, H, z], [1.5, H, z], [1, 2 * H, z])),
     ]),
@@ -47,9 +48,8 @@ export const homes2: Build[] = [
     blurb: 'Blink, blink! Help the little boats find their way home.',
     tip: 'Tape on red paper stripes and shine a torch out of a window.',
     panels: ordered([
-      ...frustum(0, 0, 0, { skip: ['front'] }),
-      ...box({ x: 0.5, y: PYR4, z: 0.5, w: 1, d: 1, front: ['w', 's'], right: ['w', 's'], back: ['|', 'R'], left: ['s', 's'] }),
-      ...pyramid(cell(0.5, PYR4 + 2, 0.5)),
+      ...box({ w: 1, d: 1, front: ['w', '|', 'D'], back: ['s', '|', 'R'], left: ['s', 's', 's'], right: ['w', 's', 's'] }),
+      ...frustum(0, 2, 0, { flare: true }), ...pyramid(cell(0, 3, 0)),
     ]),
   },
   {
@@ -57,8 +57,8 @@ export const homes2: Build[] = [
     blurb: 'Ice cold lemonade! One hug per cup, please.',
     tip: 'Make a paper sign and set out plastic cups.',
     panels: ordered([
-      ...box({ w: 2, d: 1, front: ['R-'], left: ['s', 's'], right: ['s', 's'], back: ['|s', 'Ds'] }),
-      flat(0, 2, 0), flat(1, 2, 0),
+      ...box({ w: 2, d: 1, front: ['ss'], left: ['s', 's'], right: ['s', 's'], back: ['|s', 'Ds'] }),
+      flat(0, 2, 0, 'rectangle'), // one long lid keeps the roof from swaying
       ...[0, 2].map((x) => tile('triangle', [x, 1, 1], [x, 2, 1], [x, 1.5, 1 + H])),
       ...[0, 1].map((x) => tile('square', [x, 2, 1], [x + 1, 2, 1], [x + 1, 1.5, 1 + H], [x, 1.5, 1 + H])),
     ]),

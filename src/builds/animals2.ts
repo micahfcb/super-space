@@ -25,25 +25,25 @@ const feet = (x: number) => [
   tile('triangle', [x, 0, 1], [x + 1, 0, 1], [x + 0.5, 0, 1 + H]), tile('triangle', [x, 0, 0], [x + 1, 0, 0], [x + 0.5, 0, -H])];
 const hump = (x: number) => [...both('trapezoid', [x, 0], [x + 2, 0], [x + 1.5, H], [x + 0.5, H]), ...across([x, 0], [x + 0.5, H], [x + 1.5, H], [x + 2, 0])];
 
-/** `order` is a build order found by a search. Without it, `ordered` picks one. */
-const b = (id: string, name: string, level: 1 | 2 | 3, view: number, blurb: string, tip: string, panels: Panel[], order?: number[]): Build =>
-  ({ id, name, category: 'animals', level, view, blurb, tip, panels: order ? order.map((i) => panels[i]) : ordered(panels) });
+const b = (id: string, name: string, level: 1 | 2 | 3, view: number, blurb: string, tip: string, panels: Panel[]): Build =>
+  ({ id, name, category: 'animals', level, view, blurb, tip, panels: ordered(panels) });
 
 export const animals2: Build[] = [
   b('sea-monster', 'Sea Monster', 3, 20, 'It swims with its humps up high. Can you walk in through its neck?',
     'Lay a blue blanket along the humps for waves, and tape on two paper eyes.', [
     ...hump(-2), ...hump(-4), ...pyramid(cell(-5, 0, 0)),
-    ...box({ w: 1, d: 1, front: ['|', 'D'], back: ['|', 'R'], left: ['s', 's'] }), flat(0, 2, 0), ...wedge(1, 1, 0, 1),
+    ...box({ w: 1, d: 1, front: ['|', 'D'], back: ['|', 'R'], left: ['w', 's'] }), flat(0, 2, 0), ...wedge(1, 1, 0, 1, true),
   ]),
   b('elephant', 'Elephant', 3, 30, 'Big floppy ears and a trunk that reaches the floor. Toot!',
     'Crawl in at the back. Tape on paper tusks and a wool tail.', [
-    ...box({ w: 2, d: 1, front: ['sw', 'D-'], back: ['sw', 'R-'], right: ['.', 's'], left: ['s', '.'] }), flat(0, 2, 0), flat(1, 2, 0),
+    ...box({ w: 2, d: 1, front: ['sw', 'D-'], back: ['sw', 'R-'], right: ['s', 's'], left: ['s', '.'] }), flat(0, 2, 0), flat(1, 2, 0),
     ...both('trapezoid', [2, 2], [2 + 2 * H, 1], [2 + H, 0.5], [2, 1]), ...both('triangle', [2 + 2 * H, 1], [2 + H, 0.5], [2 + 2 * H, 0]),
     ...across([2, 2], [2 + H, 1.5], [2 + 2 * H, 1], [2 + 2 * H, 0]), ...ears(1, 1),
-  ], [4, 7, 2, 16, 12, 15, 10, 1, 14, 9, 6, 5, 0, 3, 8, 19, 20, 11, 13, 18, 17]),
+  ]),
   b('crocodile', 'Snappy Crocodile', 3, 25, 'Snap, snap! Feed it a sock, but keep your fingers out.',
     'Tape white paper teeth along both jaws.', [
-    ...box({ w: 3, d: 1, front: ['.w.', 'D-s'], back: ['.w.', 'R-s'], left: ['s'] }), ...wedge(0, 0, 0, -1), ...wedge(3, 0, 0, 1), ...wedge(2, 1, 0, 1, true),
+    ...box({ w: 3, d: 1, front: ['.w.', 'D-s'], back: ['.w.', 'R-s'] }), ...across([2, 0], [2, 1]), // an inner wall under the head
+    ...wedge(0, 0, 0, -1), ...wedge(3, 0, 0, 1), ...wedge(2, 1, 0, 1, true),
     ...across([0, 1], [1, 1], [1, 2], [2, 2]),
     ...[0, 2].flatMap((x) => [1, -1].map((s) => { const z = s > 0 ? 1 : 0; return tile('trapezoid', [x, 0, z], [x + 1, 0, z], [x + 1.5, 0, z + s * H], [x - 0.5, 0, z + s * H]); })),
   ]),
@@ -62,8 +62,8 @@ export const animals2: Build[] = [
     'Tape on a round paper eye and paper-plate scales.', [
     ...both('trapezoid', [0, 0], [0, 2], [H, 1.5], [H, 0.5]), ...both('trapezoid', [0, 0], [0, 2], [-H, 1.5], [-H, 0.5]),
     ...both('triangle', [-H, 0.5], [-H, 1.5], [-2 * H, 1]), ...both('triangle', [-H, 1.5], [-2 * H, 1], [-2 * H, 2]), ...both('triangle', [-H, 0.5], [-2 * H, 1], [-2 * H, 0]),
-    ...across([H, 0.5], [0, 0], [-H, 0.5], [-2 * H, 0], [-2 * H, 1], [-2 * H, 2], [-H, 1.5], [0, 2], [H, 1.5]),
-  ], [11, 12, 13, 8, 9, 3, 2, 16, 0, 10, 1, 5, 4, 6, 14, 7, 15, 17]),
+    ...across([H, 0.5], [0, 0], [-H, 0.5], [-2 * H, 0], [-2 * H, 1], [-2 * H, 2], [-H, 1.5], [0, 2], [H, 1.5]), ...across([0, 1], [0, 2]), // an inner wall high in the middle: crawl under it
+  ]),
   b('penguin', 'Penguin', 2, 50, 'A round tummy, big feet, and a waddle, waddle walk.',
     'Tape white paper on the tummy and dark paper wings on the sides.', [
     ...both('trapezoid', [-1, H], [1, H], [0.5, 0], [-0.5, 0]), ...both('trapezoid', [-1, H], [1, H], [0.5, 2 * H], [-0.5, 2 * H]),
@@ -94,7 +94,7 @@ export const animals2: Build[] = [
   ]),
   b('dog', 'Sausage Dog', 3, 25, 'So long that its tail wags one minute later. Woof!',
     'Tape on a black paper nose and a paper tail.', [
-    ...box({ w: 3, d: 1, front: ['..w', 'D-s'], back: ['..w', 'R-s'], left: ['s'] }), ...across([0, 1], [1, 1], [2, 1], [2, 2], [3, 2]), ...wedge(3, 1, 0, 1, true), ...ears(2, 1),
+    ...box({ w: 3, d: 1, front: ['..w', 'D-s'], back: ['..w', 'R-s'], left: ['s'], right: ['s'] }), ...across([0, 1], [1, 1], [2, 1], [2, 2], [3, 2]), ...wedge(3, 1, 0, 1, true), ...ears(2, 1),
   ]),
   b('shark', 'Shark', 2, 25, 'See the fin? Quick, everybody out of the water!',
     'Tape on white paper teeth, and lay a blue blanket under it.', [

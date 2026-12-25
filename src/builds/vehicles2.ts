@@ -1,5 +1,5 @@
 import type { Build, Panel, Shape } from '../geom/types.ts';
-import { box, cell, flat, frustum, gable, ordered, pyramid, tile, wedge, TRI_H as H } from '../geom/lib.ts';
+import { box, cell, flat, frustum, gable, ordered, pyramid, tile, wall, wedge, TRI_H as H } from '../geom/lib.ts';
 
 /** A trapezoid upright in the side plane z, bottom left at (x, y). `up` puts the long side on top: x is then the long side's left end. */
 const side = (x: number, y: number, z: number, up = false): Panel => (up
@@ -10,9 +10,6 @@ const lean = (x0: number, y0: number, x1: number, y1: number, shape: Shape = 'sq
   tile(shape, [x0, y0, 0], [x0, y0, 1], [x1, y1, 1], [x1, y1, 0]);
 const both = (f: (z: number) => Panel[]): Panel[] => [...f(0), ...f(1)];
 
-/** `ordered`, then a hand-picked order (indexes into the ordered list) with fewer "hold it" steps. Redo the list if the tiles change. */
-const steadier = (panels: Panel[], order: number[]): Panel[] => { const o = ordered(panels); return order.map((i) => o[i]); };
-
 export const vehicles2: Build[] = [
   {
     id: 'row-boat', name: 'Little Row Boat', category: 'vehicles', level: 1, view: 25,
@@ -21,11 +18,11 @@ export const vehicles2: Build[] = [
     panels: ordered([flat(0.5, 0, 0), ...both((z) => [side(0, 0, z, true)]), lean(0.5, 0, 0, H), lean(1.5, 0, 2, H)]),
   },
   {
-    id: 'pickup-truck', name: 'Pickup Truck', category: 'vehicles', level: 1, view: 32,
+    id: 'pickup-truck', name: 'Pickup Truck', category: 'vehicles', level: 2, view: 32,
     blurb: 'Load up the teddies. This truck delivers hugs!',
     tip: 'Tape on 4 paper-plate wheels and fill the back with soft toys.',
     panels: ordered([
-      ...box({ w: 3, d: 1, front: ['D-s'], back: ['R-s'], right: ['s'] }), flat(2, 1, 0),
+      ...box({ w: 3, d: 1, front: ['D-s'], back: ['R-s'], right: ['s'] }), flat(2, 1, 0), flat(0, 0, 0),
       ...gable(1, 1, 0, { left: ['window'], right: ['window'], front: true, back: true }),
     ]),
   },
@@ -63,11 +60,11 @@ export const vehicles2: Build[] = [
     id: 'submarine', name: 'Deep Sea Submarine', category: 'vehicles', level: 2, view: 22,
     blurb: 'Dive, dive, dive! What can you see down there?',
     tip: 'Use a cardboard tube as a periscope and hang paper fish around it.',
-    panels: steadier([
+    panels: ordered([
       ...box({ w: 3, d: 1, front: ['sD-'], back: ['.R-'] }), flat(0, 1, 0), flat(2, 1, 0),
       ...box({ x: 1, y: 1, w: 1, d: 1, front: ['w'], back: ['w'], left: ['s'], right: ['s'] }), flat(1, 2, 0),
-      ...wedge(3, 0, 0, 1, true), ...wedge(0, 0, 0, -1, true),
-    ], [0, 6, 5, 4, 7, 2, 3, 15, 14, 13, 16, 1, 12, 8, 9, 10, 11, 17]),
+      ...wedge(3, 0, 0, 1), ...wall([3, 0, 0], 'z', ['s']), ...wedge(0, 0, 0, -1, true), // a wall behind the nose keeps it stiff
+    ]),
   },
   {
     id: 'steam-train', name: 'Steam Train', category: 'vehicles', level: 3, view: 30,
@@ -83,25 +80,25 @@ export const vehicles2: Build[] = [
     id: 'aeroplane', name: 'Jumbo Aeroplane', category: 'vehicles', level: 3, view: 55,
     blurb: 'Fasten your seat belts. Next stop: Grandma’s house!',
     tip: 'Crawl in under the tail, and line up cushions for the passengers.',
-    panels: steadier([
+    panels: ordered([
       ...box({ w: 3, d: 1, front: ['sD-'], back: ['sR-'] }), flat(1, 1, 0), flat(2, 1, 0),
       ...gable(0, 1, 0, { left: ['square'], right: ['square'], front: true, back: true }),
-      ...wedge(3, 0, 0, 1, true, 'window'),
+      ...wedge(3, 0, 0, 1, false, 'window'), ...wall([3, 0, 0], 'z', ['s']), // a wall behind the nose keeps it stiff
       tile('trapezoid', [1, 0, 1], [3, 0, 1], [2.5, 0, 1 + H], [1.5, 0, 1 + H]), flat(1.5, 0, 1 + H),
       tile('trapezoid', [1, 0, 0], [3, 0, 0], [2.5, 0, -H], [1.5, 0, -H]), flat(1.5, 0, -H - 1),
       tile('triangle', [0, 0, 1], [1, 0, 1], [0.5, 0, 1 + H]), tile('triangle', [0, 0, 0], [1, 0, 0], [0.5, 0, -H]),
-    ], [1, 18, 17, 16, 0, 19, 10, 9, 14, 15, 2, 3, 5, 7, 6, 8, 4, 11, 12, 13]),
+    ]),
   },
   {
     id: 'pirate-ship', name: 'Pirate Ship', category: 'vehicles', level: 3, view: 25,
     blurb: 'Ahoy! Crawl in at the back and hunt for treasure.',
     tip: 'Tape big paper sails and a pirate flag to the tall mast.',
-    panels: steadier([
+    panels: ordered([
       ...both((z) => [side(0, 0, z, true), side(2, 0, z, true), tile('triangle', [1.5, 0, z], [2.5, 0, z], [2, H, z])]),
-      lean(3.5, 0, 4, H), flat(1, H, 0), flat(3, H, 0),
-      ...box({ x: 0, y: H, w: 1, d: 1, front: ['s'], back: ['s'], left: ['w'], right: ['w'] }), flat(0, 1 + H, 0),
+      lean(1.5, 0, 2, H), lean(2.5, 0, 2, H), flat(0, H, 0), flat(3, H, 0), // two slanted walls inside carry the mast, both ends stay open
+      ...box({ x: 0, y: H, w: 1, d: 1, front: ['s'], back: ['s'], left: ['w'], right: ['w'] }),
       ...box({ x: 2, y: H, w: 1, d: 1, front: ['|', 'D'], back: ['|', 'R'], left: ['s', 's'], right: ['s', 's'] }),
       ...pyramid(cell(2, 2 + H, 0)),
-    ], [2, 3, 1, 4, 0, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]),
+    ]),
   },
 ];

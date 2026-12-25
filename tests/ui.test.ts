@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { BUILDS } from '../src/builds/index.ts'
 import { BIG_SET, type Build, type Counts, type Shape } from '../src/geom/types.ts'
-import { heightWords, inOrder, gatherWords } from '../src/components/facts.ts'
+import { facts, heightWords, inOrder, gatherWords, needsGentleHands, stepHold } from '../src/components/facts.ts'
 import { MOST, ONE_BIG_SET, cleanOwned, missingTiles, needWords, ownedTiles, possibleBuilds, totalTiles } from '../src/components/inventory.ts'
 import { createStore } from '../src/store.js'
 import { DEFAULTS, finish, parseRoute, routeHash, saveStep, setAudio, soundOn, toggleMute, validate, voiceOn, type Route } from '../src/state.ts'
@@ -99,4 +99,12 @@ test('heights, order and the gather sentence read well', () => {
   const hard = make('big', ['square'], { level: 3 })
   assert.deepEqual(inOrder([car, hard, hut]).map((b) => b.id), ['hut', 'big', 'car'])
   assert.match(gatherWords(hut), /^Get 2 .*s, 1 .* and 1 .*\.$/)
+})
+
+test('the wobble labels follow the checks', () => {
+  for (const b of BUILDS) {
+    const last = stepHold(b, b.panels.length)
+    assert.equal(last === 'steady', !needsGentleHands(b), b.id)
+    facts(b).steady.forEach((ok, i) => ok || assert.equal(stepHold(b, i + 1), 'hold', `${b.id} step ${i + 1}`))
+  }
 })

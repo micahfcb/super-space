@@ -95,3 +95,6 @@ WebGL missing: a plain message. Tablet at 840 px and wider: the 3D stage fills t
 - Maker's tips (getsuperspace.com/pages/tips-guides, through search results): start with a floor for the best stability, build the walls
   around it, and line up the clips. A third party sells printed clips for corners and roofs, a sign that these seams are the weak point.
 - 2026-12-25 (corrects the grey decision above): the family's set is the sand one. The default theme is `sand`.
+- 2026-12-25, sturdier pass: the model rated 33 builds weak, so all 33 were redesigned with few or no extra tiles, and the build order of every build was
+  searched. Now 69 solid, 41 steady, 3 gentle, 0 wobbly (model grades, not tested with real tiles). The gentle ones show "Gentle hands" in the app.
+- After any change to tiles: run `node scripts/sturdy.ts --write`, then redo `src/builds/holds.ts`.

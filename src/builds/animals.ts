@@ -18,9 +18,10 @@ export const animals: Build[] = [
     blurb: 'Five feet tall, and it only eats leaves. Phew!',
     tip: 'Tape on two big paper eyes and feed it paper leaves.',
     panels: ordered([
-      ...box({ w: 2, d: 1, back: ['R-'], right: ['s'], front: ['D-'] }), flat(0, 1, 0),
-      ...box({ x: 1, y: 1, w: 1, d: 1, back: ['w', 's'], left: ['s', 's'], right: ['.', 's'], front: ['w', 's'] }), flat(1, 3, 0),
-      ...wedge(2, 2, 0, 1), ...wedge(0, 0, 0, -1),
+      // The long rectangle stands up the back of the neck and ties the head to the body. The gap low at the back is a second way in.
+      ...box({ w: 2, d: 1, back: ['.s'], right: ['s'], front: ['D-'] }), flat(0, 1, 0),
+      ...box({ x: 1, y: 1, w: 1, d: 1, back: ['|', 'R'], left: ['w', 's'], right: ['.', 's'], front: ['w', 's'] }), flat(1, 3, 0),
+      ...wedge(2, 2, 0, 1, true), ...wedge(0, 0, 0, -1),
       tile('triangle', [1, 0, 1], [2, 0, 1], [1.5, 0, 1 + H]), tile('triangle', [1, 0, 0], [2, 0, 0], [1.5, 0, -H]),
     ]),
   },

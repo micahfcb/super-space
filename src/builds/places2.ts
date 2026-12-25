@@ -1,11 +1,6 @@
-import type { Build, Panel, Vec3 } from '../geom/types.ts';
-import { box, cell, flat, frustum, hipRoof, ngon, ordered, pyramid, ring, tile, wall, PYR3, PYR4, TRI_H as H } from '../geom/lib.ts';
+import type { Build, Panel } from '../geom/types.ts';
+import { box, cell, flat, frustum, hipRoof, ngon, ordered, pyramid, ring, tile, wall, PYR4, TRI_H as H } from '../geom/lib.ts';
 
-/** Three-sided legs: trapezoids from a triangle with 40 in sides up to one with 20 in sides, PYR3 high. Side 0 (front) stays open. */
-const tripod = (): Panel[] => {
-  const top = ngon(3, 0, PYR3), foot = top.map(([x, , z]): Vec3 => [2 * x, 0, 2 * z]);
-  return [1, 2].map((i) => tile('trapezoid', foot[i], foot[(i + 1) % 3], top[(i + 1) % 3], top[i]));
-};
 /** A flat trapezoid on the floor whose short side is p-q. `out` points away from the building. */
 const apron = (p: [number, number], q: [number, number], out: [number, number]): Panel => {
   const d = [(q[0] - p[0]) / 2, (q[1] - p[1]) / 2], o = [out[0] * H, out[1] * H];
@@ -22,10 +17,14 @@ export const places2: Build[] = [
     ]),
   },
   {
-    id: 'pointy-iron-tower', name: 'Pointy Iron Tower', category: 'places', level: 1, view: 25,
+    id: 'pointy-iron-tower', name: 'Pointy Iron Tower', category: 'places', level: 2, view: 25,
     blurb: 'Wide feet, a pointy top, and the best view in the whole city.',
-    tip: 'Tape on criss-cross paper strips for the iron bars.',
-    panels: ordered([...tripod(), ...ring(ngon(3, 0, PYR3), ['D', 'R', 'ww']), ...pyramid(ngon(3, 0, PYR3 + 2))]),
+    tip: 'It stands best on a rug. Tape on criss-cross paper strips for the iron bars.',
+    panels: ordered([
+      ...frustum(0, 0, 0, { skip: ['front'] }), flat(0, 0, 1), flat(1, 0, 1), flat(1, 0, 0), // the floor tiles keep the leaning legs from sliding apart
+      ...box({ x: 0.5, y: PYR4, z: 0.5, w: 1, d: 1, front: ['w', 's'], back: ['|', 'R'], left: ['|', 'D'], right: ['w', 's'] }),
+      ...pyramid(cell(0.5, PYR4 + 2, 0.5)),
+    ]),
   },
   {
     id: 'bus-stop', name: 'Bus Stop', category: 'places', level: 1, view: 25,
@@ -61,7 +60,10 @@ export const places2: Build[] = [
     id: 'old-roman-arena', name: 'Old Roman Arena', category: 'places', level: 2, view: 25,
     blurb: 'It is very, very old, so some of the wall fell down. Oops!',
     tip: 'Line up soft toys as the crowd and put on a show in the middle.',
-    panels: ordered(ring(ngon(10), ['', 's', 's', 'sw', 'D', 'ss', 'R', 'ss', 'sw', 's'])),
+    panels: ordered([
+      ...ring(ngon(10), ['D', 's', 's', 's', 's', 'R', 'ss', 'ss', 'sw', 'sw']), // a closed ring: a gap lets it fall open
+      apron([-0.5, ngon(10)[0][2]], [0.5, ngon(10)[0][2]], [0, 1]),
+    ]),
   },
   {
     id: 'pagoda-tower', name: 'Pagoda Tower', category: 'places', level: 2, view: 28,
@@ -77,10 +79,10 @@ export const places2: Build[] = [
     blurb: 'Calling all planes! You are clear to land on the carpet.',
     tip: 'Lay a strip of paper on the floor for a runway.',
     panels: ordered([
-      ...box({ w: 1, d: 1, front: ['|', 'D'], back: ['s', 's'], left: ['s', 's'], right: ['s', '.'] }),
-      ...box({ x: 1, w: 1, d: 1, front: ['w'], back: ['s'], right: ['w'] }), flat(1, 1, 0),
+      ...box({ w: 1, d: 1, front: ['|', 'D'], back: ['s', 's'], left: ['|', 'R'], right: ['s', '.'] }),
+      ...box({ x: 1, w: 1, d: 1, front: ['w'], back: ['s'], right: ['w'] }), flat(1, 1, 0), flat(0, 2, 0),
       ...frustum(0, 2, 0, { flare: true }),
-      flat(-0.5, 2 + PYR4, 0.5, 'rectangle'), flat(-0.5, 2 + PYR4, -0.5), flat(0.5, 2 + PYR4, -0.5),
+      ...[-0.5, 0.5].flatMap((x) => [flat(x, 2 + PYR4, -0.5), flat(x, 2 + PYR4, 0.5)]),
     ]),
   },
   {
@@ -108,8 +110,8 @@ export const places2: Build[] = [
     blurb: 'Going up! Press the button for the very top floor.',
     tip: 'Tape on lots of yellow paper squares for lit-up windows.',
     panels: ordered([
-      ...box({ w: 3, d: 1, front: ['.w.', '.|.', 'sDs'], back: ['.w.', '.|.', 'sRs'], left: ['s'], right: ['s'] }),
-      ...box({ x: 1, y: 1, w: 1, d: 1, left: ['s', 's'], right: ['s', 's'] }), ...pyramid(cell(1, 3, 0)),
+      ...box({ w: 3, d: 1, front: ['.w.', '.|.', 'sDs'], back: ['.w.', '.|.', '.R.'], left: ['s'], right: ['s'] }),
+      ...box({ x: 1, w: 1, d: 1, left: ['s', 's', 's'], right: ['s', 's', 's'] }), ...pyramid(cell(1, 3, 0)),
     ]),
   },
   {
@@ -127,8 +129,9 @@ export const places2: Build[] = [
     blurb: 'Toot toot! Sail your boat under the bridge between the towers.',
     tip: 'Lay a blue blanket under the middle for the river.',
     panels: ordered([
-      ...box({ w: 4, d: 1, front: ['wD-w', 's..s'], back: ['sR-s', 's..s'], left: ['s', 's'], right: ['s', 's'] }),
-      ...pyramid(cell(0, 2, 0), [1]), ...pyramid(cell(3, 2, 0), [3]),
+      ...wall([0, 0, 1], 'x', ['wD-w', 's..s']), ...box({ w: 1, d: 1, back: ['s', 's'], left: ['s', '.'], right: ['s', 's'] }),
+      ...wall([4, 0, 0], 'z', ['|', 'R']), flat(1, 2, 0), flat(2, 2, 0), flat(3, 2, 0),
+      ...pyramid(cell(0, 2, 0), [2]), ...pyramid(cell(3, 2, 0), [2]),
       apron([0, 0], [0, 1], [-1, 0]), apron([4, 0], [4, 1], [1, 0]),
     ]),
   },
@@ -137,9 +140,9 @@ export const places2: Build[] = [
     blurb: 'All astronauts on board! The tall tower helps the rocket get ready.',
     tip: 'Put orange paper on the flat tiles and count down from ten.',
     panels: ordered([
-      ...box({ w: 1, d: 1, front: ['|', 'D'], back: ['|', 'R'], left: ['s', 's'], right: ['s', 's'] }), ...pyramid(cell(0, 2, 0)),
-      ...wall([2, 0, 0], 'z', ['s', 's', 's']), ...wall([2, 0, 0], 'x', ['w', 'w', 's']), flat(1, 1, 0), flat(1, 2, 0),
-      apron([0, 1], [1, 1], [0, 1]), apron([0, 0], [1, 0], [0, -1]), apron([0, 0], [0, 1], [-1, 0]), apron([1, 0], [1, 1], [1, 0]),
+      ...box({ w: 1, d: 1, front: ['|', 'D'], back: ['s', 's'], left: ['s', 's'], right: ['s', 's'] }), ...pyramid(cell(0, 2, 0)),
+      ...wall([2, 0, 0], 'z', ['s', '|', 'R']), ...wall([1, 1, 0], 'x', ['w', 's']), ...wall([1, 2, 1], 'x', ['w']), flat(1, 2, 0), flat(1, 3, 0),
+      apron([0, 1], [1, 1], [0, 1]), apron([0, 0], [1, 0], [0, -1]), apron([0, 0], [0, 1], [-1, 0]),
     ]),
   },
 ];

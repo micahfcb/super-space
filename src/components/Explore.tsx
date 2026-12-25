@@ -1,7 +1,7 @@
 import type { Build } from '../geom/types.ts'
 import type { Stage, ThemeId } from '../stage/types.ts'
 import { Chips } from './Chips.tsx'
-import { LEVEL_NAMES, facts, heightWords } from './facts.ts'
+import { LEVEL_NAMES, facts, heightWords, needsGentleHands } from './facts.ts'
 import { Icon } from './Icon.tsx'
 import { useCentred } from './strip.ts'
 import { Thumb } from './Thumb.tsx'
@@ -32,6 +32,7 @@ interface Props {
 export function Explore({ builds, build, stage, theme, built, started, onPick, onStart }: Props) {
   const at = builds.indexOf(build)
   const film = useCentred<HTMLDivElement>(at)
+  const gentle = needsGentleHands(build)
   const turn = (by: number) => onPick(builds[(at + by + builds.length) % builds.length])
 
   return (
@@ -41,10 +42,11 @@ export function Explore({ builds, build, stage, theme, built, started, onPick, o
         <h1 className="name" aria-live="polite">{build.name}</h1>
         <button className="round" type="button" aria-label="Next build" onClick={() => turn(1)}><Icon name="next" /></button>
       </div>
-      <p className="facts">
+      <p className={gentle ? 'facts gentle' : 'facts'}>
         <Level level={build.level} />
         <span>{build.panels.length} tiles</span>
         <span>{heightWords(facts(build).size.h)}</span>
+        {gentle && <span className="hands"><Icon name="hand" />Gentle hands</span>}
       </p>
       <p className="blurb">{build.blurb}</p>
       <Chips builds={builds} active={build.category} onPick={(c) => onPick(builds.find((b) => b.category === c)!)} />

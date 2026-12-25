@@ -130,7 +130,7 @@ export const play2: Build[] = [
     blurb: 'Two scoops, please! It has a real door for the shopkeeper.',
     tip: 'Lay a striped towel on the awning and roll paper into cones.',
     panels: [...ordered([
-      ...box({ w: 3, d: 1, front: ['|..', 'DR-'], back: ['sww', 's..'], left: ['s', 's'], right: ['s', 's'] }),
+      ...box({ w: 3, d: 1, front: ['|..', 'DR-'], back: ['.ww', '.s.'], left: ['s', 's'], right: ['s', 's'] }), ...wall([1, 1, 0], 'z', ['s']),
       ...pyramid(cell(0, 2, 0)), flat(1, 2, 0), flat(2, 2, 0),
     ]), ...awning(1)],
   },

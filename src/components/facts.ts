@@ -1,5 +1,6 @@
 // Plain facts about builds: order and words.
 import { HOLDS } from '../builds/holds.ts'
+import { STURDY } from '../builds/sturdy-data.ts'
 import { analyze } from '../geom/analyze.ts'
 import { CATEGORIES, SHAPES, type Analysis, type Build, type Category, type Shape } from '../geom/types.ts'
 import { countTiles, shapeWords } from './inventory.ts'
@@ -43,4 +44,13 @@ export function gatherWords(build: Build): string {
   const parts = SHAPES.filter((s) => counts[s]).map((s) => tileWords(s, counts[s]))
   const last = parts.pop()
   return `Get ${parts.length ? `${parts.join(', ')} and ` : ''}${last}.`
+}
+
+/** True when the finished build still wobbles, by the wobble check. */
+export const needsGentleHands = (build: Build) => ['gentle', 'wobbly'].includes(STURDY[build.id]?.grade ?? 'gentle')
+
+/** How the build stands after step n (from 1): a helper holds it, it wobbles a little, or it is steady. */
+export function stepHold(build: Build, n: number): 'hold' | 'wobbly' | 'steady' {
+  if (!facts(build).steady[n - 1]) return 'hold'
+  return STURDY[build.id]?.hold.includes(n) || (n === build.panels.length && needsGentleHands(build)) ? 'wobbly' : 'steady'
 }

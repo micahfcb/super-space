@@ -184,6 +184,8 @@ button:disabled { cursor: default; }
 .level svg { width: 40px; height: 12px; }
 .level path { fill: var(--wall-dark); }
 .level path.on { fill: var(--ink); }
+.hands { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); }
+.hands .icon { width: 20px; height: 20px; }
 .blurb { display: none; text-align: center; text-wrap: balance; height: 2.6em; overflow: hidden; flex: none; }
 .chips { position: relative; display: flex; gap: var(--s1); flex: none; margin: 0 calc(-1 * var(--s4)); padding: 0 var(--s4); overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; scrollbar-width: none; }
 .explore .chips { display: none; }
@@ -399,3 +401,6 @@ button:disabled { cursor: default; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .burst { display: none; }
 }
+
+/* The wobble label needs the room of the level's word on a phone. The triangles stay. */
+@media (max-width: 699px) { .facts.gentle { gap: var(--s2); } .facts.gentle .level span { display: none; } }

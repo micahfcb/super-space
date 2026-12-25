@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { SHAPES, type Build } from '../geom/types.ts'
 import { SHAPE_NAMES, stepText } from '../geom/words.ts'
-import { facts, tileWords } from './facts.ts'
+import { stepHold, tileWords } from './facts.ts'
 import { Icon, type IconName } from './Icon.tsx'
 import { countTiles } from './inventory.ts'
 import { Tile } from './Tile.tsx'
@@ -31,11 +31,13 @@ export function Guide(p: Props) {
   const counts = countTiles(build)
   const kinds = SHAPES.filter((s) => counts[s])
   const shape = step > 0 ? build.panels[step - 1].shape : undefined
-  const hold = step > 0 && !done && !facts(build).steady[step - 1]
+  const stands = step > 0 && !done ? stepHold(build, step) : undefined
+  const hold = stands === 'hold'
 
   const status: [IconName, string] = done ? ['star', 'You built it!']
     : step === 0 ? ['grid', `Get these ${total} tiles`]
     : hold ? ['hand', 'Hold it! Grab a helper.']
+    : stands === 'wobbly' ? ['hand', 'Gentle hands. It wobbles.']
     : ['check', 'It stands on its own.']
 
   return (

@@ -1,5 +1,5 @@
 import type { Build } from '../geom/types.ts';
-import { box, cell, flat, frustum, ngon, ordered, pyramid, ring, tile, wall, TRI_H } from '../geom/lib.ts';
+import { box, cell, flat, frustum, ngon, ordered, pyramid, ring, tile } from '../geom/lib.ts';
 
 const hex = ngon(6, 0, 2, 0);
 
@@ -9,10 +9,10 @@ export const forts2: Build[] = [
     blurb: 'It takes every single tile in the box. Bow to the king or queen!',
     tip: 'Make a paper flag for the top, and paper crowns for everyone.',
     panels: ordered([
-      ...box({ w: 3, d: 1, front: ['.|.', 'sDs'], back: ['.|.', 'sRs'], left: ['s'], right: ['s'] }),
-      ...box({ x: 1, y: 1, w: 1, d: 1, left: ['s', 's'], right: ['s', 's'], front: ['w', '.'], back: ['w', '.'] }),
+      ...box({ w: 3, d: 1, front: ['.|.', 'sDs'], back: ['.|.', 'sRs'], }),
+      ...box({ x: 1, w: 1, d: 1, left: ['s', 's', 's'], right: ['s', 's', 's'], front: ['w', '.', '.'], back: ['w', '.', '.'] }),
       ...pyramid(cell(0, 1, 0), [1]), ...pyramid(cell(2, 1, 0), [3]),
-      ...frustum(1, 3, 0, { flare: true }),
+      ...frustum(1, 2, 0, { flare: true }), // round the top room, not above it: score 47, not 120
     ]),
   },
   {
@@ -59,8 +59,7 @@ export const forts2: Build[] = [
     blurb: 'Duck down, peek out, and throw! Sock snowballs count too.',
     tip: 'Roll up soft socks for snowballs. No snow needed!',
     panels: ordered([
-      ...wall([0, 0, 0], 'x', ['ww', 'R-']),
-      ...wall([0, 0, 0], [-0.5, 0, -TRI_H], ['s', 's']), ...wall([2, 0, 0], [0.5, 0, -TRI_H], ['s', 's']),
+      ...box({ w: 2, d: 1, front: ['ww', 'R-'], back: ['D-', '..'], left: ['s', 's'], right: ['s', 's'] }), // the high door ties the sides together
     ]),
   },
 ];
